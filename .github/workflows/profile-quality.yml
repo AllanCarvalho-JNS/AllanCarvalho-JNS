@@ -1,0 +1,36 @@
+name: Profile quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify profile assets
+        shell: bash
+        run: |
+          test -s README.md
+          test -s assets/allcarv-labs-banner.png
+          test -s assets/allcarv-labs-icon.png
+          test -s assets/engineering-status.svg
+
+      - name: Guard confidential artifact types
+        shell: bash
+        run: |
+          if find . -type f \( -iname '*.pdf' -o -iname '*.dwg' -o -iname '*.dwt' -o -iname '*.dll' -o -iname '*.exe' -o -iname '*.pfx' -o -iname '*.pem' -o -iname '.env' \) -print -quit | grep -q .; then
+            echo "Forbidden artifact detected in public profile repository."
+            exit 1
+          fi
+
